@@ -1,6 +1,6 @@
 {
   "name": "openworkflow-pocketbase",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "OpenWorkflow Backend backed by a velabase /api/ow/v1 HTTP API, driven by a superuser-authed PocketBase JS SDK client.",
   "keywords": [
     "openworkflow",
@@ -39,11 +39,11 @@
     "pocketbase": "^0.29.0"
   },
   "peerDependencies": {
-    "openworkflow": "^0.11.0"
+    "openworkflow": "^0.12.0"
   },
   "devDependencies": {
     "@types/node": "^26.5.0",
-    "openworkflow": "^0.11.0",
+    "openworkflow": "^0.12.0",
     "typescript": "^7.0.2",
     "vitest": "^5.0.0"
   },

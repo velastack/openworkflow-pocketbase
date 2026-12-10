@@ -27,10 +27,10 @@ import type {
   StepAttempt,
   WorkflowRun,
   WorkflowRunCounts,
+  WorkflowSchedule,
   WorkflowScheduleDefinition,
   WorkflowScheduleIdParams,
-} from "openworkflow/internal";
-import type { WorkflowSchedule } from "openworkflow";
+} from "openworkflow/backend";
 import {
   reviveRun,
   reviveSchedule,

@@ -1,9 +1,9 @@
-import type { WorkflowSchedule } from "openworkflow";
 import type {
   PaginatedResponse,
   StepAttempt,
   WorkflowRun,
-} from "openworkflow/internal";
+  WorkflowSchedule,
+} from "openworkflow/backend";
 
 /**
  * Parse a nullable ISO-8601 timestamp string into a Date (or null).
