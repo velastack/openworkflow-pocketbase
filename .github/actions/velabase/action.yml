@@ -1,0 +1,68 @@
+name: Serve velabase
+description: >
+  Download a velabase release binary, seed a superuser and serve it on
+  127.0.0.1:8090 for the conformance suite.
+
+inputs:
+  version:
+    description: >
+      The velabase release to run, as a tag (v1.2.3). "latest" is the newest
+      release, prereleases included: plugin changes ship in the betas first.
+    default: latest
+  superuser-email:
+    required: true
+  superuser-password:
+    required: true
+
+outputs:
+  version:
+    description: The velabase release that is running
+    value: ${{ steps.resolve.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - id: resolve
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        if [ -z "$VERSION" ] || [ "$VERSION" = "latest" ]; then
+          VERSION="$(gh api 'repos/velastack/velabase/releases?per_page=20' \
+            --jq 'map(select(.draft | not)) | .[0].tag_name')"
+        fi
+        case "$VERSION" in
+          v[0-9]*) ;;
+          *) echo "could not resolve a velabase release (got '$VERSION')"; exit 1 ;;
+        esac
+        echo "velabase $VERSION"
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        echo "Conformance target: velabase \`$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Download the release binary
+      shell: bash
+      env:
+        VERSION: ${{ steps.resolve.outputs.version }}
+      run: |
+        curl -fL -o pocketbase.zip \
+          "https://github.com/velastack/velabase/releases/download/${VERSION}/pocketbase_${VERSION#v}_linux_amd64.zip"
+        unzip -o pocketbase.zip pocketbase
+        chmod +x pocketbase
+        ./pocketbase --version
+
+    - name: Seed the superuser and serve
+      shell: bash
+      env:
+        PB_SUPERUSER_EMAIL: ${{ inputs.superuser-email }}
+        PB_SUPERUSER_PASSWORD: ${{ inputs.superuser-password }}
+      run: |
+        ./pocketbase superuser upsert "$PB_SUPERUSER_EMAIL" "$PB_SUPERUSER_PASSWORD" --dir ./pb_data
+        ./pocketbase serve --dir ./pb_data --http 127.0.0.1:8090 > pocketbase.log 2>&1 &
+        for i in $(seq 1 30); do
+          curl -sf http://127.0.0.1:8090/api/health > /dev/null && { echo "velabase healthy"; exit 0; }
+          sleep 1
+        done
+        cat pocketbase.log
+        echo "velabase did not become healthy"
+        exit 1
