@@ -45,6 +45,10 @@ and re-authenticates once on a `401`.
 
 ## Compatibility
 
+- Requires `openworkflow` **0.12** (`^0.12.0`). The `Backend` contract is imported from
+  `openworkflow/backend`, the entry point 0.12.0 added for custom backends. OpenWorkflow marks
+  it experimental: it can change in a minor release before 1.0, so each minor is supported
+  explicitly.
 - Targets PocketBase's OpenWorkflow plugin **schema v7** (`pocketbase-openworkflow` v0.2.0+, velabase v0.40.6-beta.1+).
 
 ## Development & tests
@@ -55,7 +59,7 @@ npm run build        # tsc -> dist/ (ESM + .d.ts)
 npm run test:unit    # unit tests only (no server needed)
 ```
 
-**Conformance** runs OpenWorkflow's shared backend suite against a live PocketBase instnace. Start a
+**Conformance** runs OpenWorkflow's shared backend suite against a live PocketBase instance. Start a
 server and point the tests at it:
 
 ```sh
@@ -72,16 +76,15 @@ PB_SUPERUSER_PASSWORD=openworkflow-test-pw \
 
 CI does the same against a published release binary (`.github/workflows/conformance.yml`).
 
-### Vendored conformance suite
+### Conformance suite
 
-`test/backend.testsuite.vendored.ts` is a copy of OpenWorkflow's
-`packages/openworkflow/testing/backend.testsuite.ts`. **Re-sync it on each `openworkflow`
-release.** Only three edits vs upstream:
+`test/conformance.test.ts` runs `testBackend()` from `openworkflow/testing`: the suite
+OpenWorkflow's own PostgreSQL and SQLite backends run, published with the package since
+0.12.0. It comes from the installed `openworkflow`, so upgrading the dependency upgrades the
+suite with it.
 
-1. imports rewritten to the public `openworkflow/internal` surface;
-2. `DEFAULT_WORKFLOW_RETRY_POLICY` inlined (it is not publicly exported);
-3. one clock-mocked test (`…older than the idempotency period`) is `.skip`ped — its
-   `vi.spyOn(Date,"now")` cannot affect the remote server's clock.
+One test (`…older than the idempotency period`) is skipped by name in `vitest.config.ts`: it
+moves time with `vi.spyOn(Date, "now")`, which cannot reach the remote server's clock.
 
 ## Releasing
 
