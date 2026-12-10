@@ -39,11 +39,11 @@
     "pocketbase": "^0.29.0"
   },
   "peerDependencies": {
-    "openworkflow": "^0.11.0"
+    "openworkflow": "^0.12.0"
   },
   "devDependencies": {
     "@types/node": "^26.5.0",
-    "openworkflow": "^0.11.0",
+    "openworkflow": "^0.12.0",
     "typescript": "^7.0.2",
     "vitest": "^5.0.0"
   },
