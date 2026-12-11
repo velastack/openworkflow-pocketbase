@@ -74,7 +74,8 @@ PB_SUPERUSER_PASSWORD=openworkflow-test-pw \
   npm test
 ```
 
-CI does the same against a published release binary (`.github/workflows/conformance.yml`).
+CI does the same against the newest velabase release, betas included
+(`.github/workflows/conformance.yml`, which can also be run by hand against a given release).
 
 ### Conformance suite
 
@@ -97,4 +98,4 @@ git push --follow-tags
 ```
 
 The workflow refuses to publish if the tag and `package.json` version disagree, and runs the
-full conformance suite against a velabase release binary first.
+full conformance suite against the newest velabase release first.

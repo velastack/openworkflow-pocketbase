@@ -3,12 +3,17 @@ name: conformance
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      velabase:
+        description: The velabase release to test against, as a tag (default, the newest release)
+        type: string
+        default: latest
 
 jobs:
   conformance:
     runs-on: ubuntu-latest
     env:
-      POCKETBASE_VERSION: v0.40.6-beta.1
       PB_URL: http://127.0.0.1:8090
       PB_SUPERUSER_EMAIL: test@example.com
       PB_SUPERUSER_PASSWORD: openworkflow-test-pw
@@ -20,22 +25,13 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Download pocketbase release binary
-        run: |
-          ver="${POCKETBASE_VERSION#v}"
-          curl -fL -o pocketbase.zip \
-            "https://github.com/velastack/velabase/releases/download/${POCKETBASE_VERSION}/pocketbase_${ver}_linux_amd64.zip"
-          unzip -o pocketbase.zip pocketbase
-          chmod +x pocketbase
-
-      - name: Seed superuser and serve pocketbase
-        run: |
-          ./pocketbase superuser upsert "$PB_SUPERUSER_EMAIL" "$PB_SUPERUSER_PASSWORD" --dir ./pb_data
-          ./pocketbase serve --dir ./pb_data --http 127.0.0.1:8090 &
-          for i in $(seq 1 30); do
-            curl -sf "$PB_URL/api/health" >/dev/null && { echo "pocketbase healthy"; break; }
-            sleep 1
-          done
+      # The suite needs a live velabase. It runs against the newest release, so a
+      # velabase change that breaks this backend shows up here.
+      - uses: ./.github/actions/velabase
+        with:
+          version: ${{ inputs.velabase || 'latest' }}
+          superuser-email: ${{ env.PB_SUPERUSER_EMAIL }}
+          superuser-password: ${{ env.PB_SUPERUSER_PASSWORD }}
 
       - run: npm ci
       - run: npm run build

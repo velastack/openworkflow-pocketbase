@@ -16,7 +16,6 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      POCKETBASE_VERSION: v0.40.6-beta.1
       PB_URL: http://127.0.0.1:8090
       PB_SUPERUSER_EMAIL: test@example.com
       PB_SUPERUSER_PASSWORD: openworkflow-test-pw
@@ -63,23 +62,11 @@ jobs:
             exit 1
           fi
 
-      # The conformance suite needs a live velabase; boot the same release binary CI uses.
-      - name: Download pocketbase release binary
-        run: |
-          ver="${POCKETBASE_VERSION#v}"
-          curl -fL -o pocketbase.zip \
-            "https://github.com/velastack/velabase/releases/download/${POCKETBASE_VERSION}/pocketbase_${ver}_linux_amd64.zip"
-          unzip -o pocketbase.zip pocketbase
-          chmod +x pocketbase
-
-      - name: Seed superuser and serve pocketbase
-        run: |
-          ./pocketbase superuser upsert "$PB_SUPERUSER_EMAIL" "$PB_SUPERUSER_PASSWORD" --dir ./pb_data
-          ./pocketbase serve --dir ./pb_data --http 127.0.0.1:8090 &
-          for i in $(seq 1 30); do
-            curl -sf "$PB_URL/api/health" >/dev/null && { echo "pocketbase healthy"; break; }
-            sleep 1
-          done
+      # The conformance suite needs a live velabase: the newest release, as in CI.
+      - uses: ./.github/actions/velabase
+        with:
+          superuser-email: ${{ env.PB_SUPERUSER_EMAIL }}
+          superuser-password: ${{ env.PB_SUPERUSER_PASSWORD }}
 
       - run: npm run build
       - run: npm test
